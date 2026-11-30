@@ -71,7 +71,7 @@ class _LoginPageState extends State<LoginPage> {
         builder: (_) => AlertDialog(
           title: const Text('Aktifkan login biometrik?'),
           content: const Text(
-              'Lain kali kamu bisa masuk cepat dengan sidik jari atau pengenalan wajah.'),
+              'Lain kali kamu bisa masuk cepat dengan sidik jari'),
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(context, false),
@@ -198,11 +198,6 @@ class _LoginPageState extends State<LoginPage> {
                                 label: 'Sidik jari',
                                 onTap: _loading ? null : _biometric)),
                         const SizedBox(width: 12),
-                        Expanded(
-                            child: _BioButton(
-                                icon: Icons.face_retouching_natural,
-                                label: 'Pengenalan wajah',
-                                onTap: _loading ? null : _biometric)),
                       ],
                     ),
                     const SizedBox(height: 18),

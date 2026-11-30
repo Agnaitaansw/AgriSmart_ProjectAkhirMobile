@@ -428,7 +428,7 @@ class _PlantGuardNavItem extends StatelessWidget {
                       ),
                       child: ClipOval(
                         child: Image.asset(
-                          'assets/plantguard_icon.png',
+                          'lib/assets/icon/plantguard_icon.png',
                           fit: BoxFit.cover,
                           errorBuilder: (_, __, ___) => Container(
                             color: AppColors.green,

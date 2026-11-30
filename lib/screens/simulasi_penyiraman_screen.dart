@@ -32,8 +32,12 @@ class SimulasiPenyiramanScreen extends StatefulWidget {
       _SimulasiPenyiramanScreenState();
 }
 
-class _SimulasiPenyiramanScreenState extends State<SimulasiPenyiramanScreen> {
+class _SimulasiPenyiramanScreenState extends State<SimulasiPenyiramanScreen> 
+  with SingleTickerProviderStateMixin{
+
+    late final AnimationController _dropCtrl;
   
+
   StreamSubscription<AccelerometerEvent>? _accelSubscription;
   double _x = 0.0, _y = 0.0, _z = 0.0;
 
@@ -83,6 +87,10 @@ class _SimulasiPenyiramanScreenState extends State<SimulasiPenyiramanScreen> {
     _muatStatusPengingat(); // TAMBAH
     _startListeningSensors();
     _startTimer();
+    _dropCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+      )..repeat();
   }
 
   Future<void> _muatStatusPengingat() async {
@@ -381,6 +389,7 @@ class _SimulasiPenyiramanScreenState extends State<SimulasiPenyiramanScreen> {
     _accelSubscription?.cancel();
     _gameTimer?.cancel();
     super.dispose();
+    _dropCtrl.dispose();
   }
 
   @override
@@ -532,16 +541,14 @@ class _SimulasiPenyiramanScreenState extends State<SimulasiPenyiramanScreen> {
                     ),
                     // Tetesan air
                     if (_isWatering)
-                      const Positioned(
-                        left: 100,
-                        top: 52,
-                        child: Column(
-                          children: [
-                            Icon(Icons.water_drop,
-                                size: 14, color: Color(0xFF3B82C4)),
-                            Icon(Icons.water_drop,
-                                size: 10, color: Color(0xFF3B82C4)),
-                          ],
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: AnimatedBuilder(
+                            animation: _dropCtrl, 
+                            builder: (_, __)=> CustomPaint(
+                              painter: WaterDropPainter(_dropCtrl.value),
+                            ),
+                          ),
                         ),
                       ),
                   ],
@@ -980,4 +987,40 @@ class PlantPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class WaterDropPainter extends CustomPainter {
+  final double t;
+  WaterDropPainter(this.t);
+
+  static const _start = Offset(96, 46);
+  static const _end = Offset(160, 170);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const jumlah = 5;
+    for (int i = 0; i < jumlah; i++) {
+      final p = (t + i / jumlah) % 1.0;
+
+      final x = _start.dx + (_end.dx - _start.dx) * p;
+      final y = _start.dy + (_end.dy - _start.dy) * p * p;
+
+      final opacity = p < 0.85 ? 1.0 : (1 - p) / 0.15;
+      final paint = Paint()
+        ..color = const Color(0xFF3B82C4).withOpacity(opacity.clamp(0.0, 1.0));
+
+      canvas.drawCircle(Offset(x,y), 3.5, paint);
+
+      if (p > 0.9){
+        final ring = Paint()
+          ..color = const Color(0xFF3B82C4).withOpacity(0.4)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5;
+        canvas.drawCircle(_end,(p - 0.9) * 80, ring);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant WaterDropPainter old) => old.t !=t;
 }
