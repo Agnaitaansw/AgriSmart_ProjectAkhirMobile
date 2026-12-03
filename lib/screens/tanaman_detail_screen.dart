@@ -429,7 +429,6 @@ class _TanamanDetailScreenState extends State<TanamanDetailScreen> {
                 title: 'Pengingat penyiraman',
                 value:
                     'Setiap ${_info.wateringEveryDays} hari. '
-                    'Pastikan notifikasi aplikasi diizinkan.',
               ),
               _InfoRow(
                 icon: Icons.agriculture_outlined,
